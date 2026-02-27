@@ -1,0 +1,236 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>موقع الصحة الوطني</title>
+<style>
+/* ==== CSS شامل ==== */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  direction: rtl;
+  background: linear-gradient(to bottom,#cce5ff,#ffffff);
+  color: #003366;
+}
+.container {
+  width:90%;
+  max-width:700px;
+  margin:30px auto;
+  padding:25px;
+  background:white;
+  border-radius:12px;
+  box-shadow:0 0 20px rgba(0,0,0,0.2);
+  position:relative;
+  min-height:400px;
+}
+h2{text-align:center;color:#003366;}
+h3{margin-top:20px;color:#003366;}
+input,textarea,select{width:95%;padding:10px;margin:8px 0;border:1px solid #ccc;border-radius:6px;font-size:16px;}
+button{padding:8px 15px;margin:5px;background:#003366;color:white;border:none;border-radius:6px;cursor:pointer;font-size:16px;}
+button:hover{background:#0059b3;}
+.hidden{display:none;}
+img{width:100%;max-height:250px;object-fit:cover;border-radius:10px;margin-top:10px;cursor:pointer;}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:15px;}
+.gallery img{height:100px;transition: transform 0.2s;}
+.gallery img:hover{transform: scale(1.1);}
+.popup{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;justify-content:center;align-items:center;z-index:100;}
+.popup img{width:80%;max-height:80%;border-radius:12px;}
+.popup span{position:absolute;top:20px;right:30px;font-size:30px;color:white;cursor:pointer;}
+.nav{text-align:center;margin-bottom:15px;}
+.footer{text-align:center;font-size:12px;color:#555;margin-top:20px;border-top:1px solid #ccc;padding-top:8px;}
+.star{font-size:25px;color:#ccc;cursor:pointer;transition:color 0.2s;}
+.star.selected{color:#ffcc00;}
+.vertical-text{writing-mode:vertical-rl;text-orientation:upright;font-size:20px;color:#003366;text-align:center;margin-top:20px;}
+@media (max-width:500px){.container{padding:15px;}input,textarea,select,button{font-size:14px;}.star{font-size:20px;}}
+</style>
+</head>
+<body>
+
+<!-- صفحة التقييم -->
+<div id="ratingPage" class="container">
+<h2>قيم موقع الصحة الوطني</h2>
+<div id="stars">
+<span class="star" data-value="1">&#9733;</span>
+<span class="star" data-value="2">&#9733;</span>
+<span class="star" data-value="3">&#9733;</span>
+<span class="star" data-value="4">&#9733;</span>
+<span class="star" data-value="5">&#9733;</span>
+</div>
+<textarea id="reviewText" placeholder="اكتب رأيك هنا"></textarea>
+<br>
+<button onclick="submitRating()">إرسال التقييم</button>
+<div style="text-align:center;margin-top:15px;">
+<img src="https://via.placeholder.com/150" alt="صورة شعار" onclick="openImage(this.src)" title="اضغط للتكبير">
+</div>
+<div class="vertical-text">الطبيب الإلكتروني</div>
+<div class="footer">© 2026 وزارة الصحة. جميع الحقوق محفوظة.</div>
+</div>
+
+<!-- صفحة تسجيل الدخول -->
+<div id="loginPage" class="container hidden">
+<h2>مرحبًا بك في موقع الصحة الوطني</h2>
+<div class="nav">
+<input type="text" id="userName" placeholder="اكتب اسمك">
+<button onclick="login()">دخول</button>
+</div>
+<div class="footer">© 2026 وزارة الصحة. جميع الحقوق محفوظة.</div>
+</div>
+
+<!-- الصفحة الرئيسية بعد الدخول -->
+<div id="mainPage" class="container hidden">
+<div class="nav">
+<button onclick="goHome()">الصفحة الرئيسية</button>
+<button onclick="openAssistant()">المساعد الشخصي</button>
+<button onclick="openNews()">أحدث الأخبار</button>
+<button onclick="openSettings()">الإعدادات</button>
+</div>
+<h2 id="welcome"></h2>
+<h3>أدخل اسم المرض</h3>
+<input type="text" id="diseaseName" placeholder="اسم المرض">
+<div id="diseaseImage"></div>
+<textarea id="symptoms" placeholder="الأعراض"></textarea>
+<textarea id="cause" placeholder="الأسباب"></textarea>
+<textarea id="treatment" placeholder="العلاج"></textarea>
+<h3>معرض صور طبية 📚</h3>
+<div class="gallery" id="gallery"></div>
+<div class="footer">© 2026 وزارة الصحة. جميع الحقوق محفوظة.</div>
+</div>
+
+<!-- صفحة المساعد الشخصي -->
+<div id="assistantPage" class="container hidden">
+<h2>المساعد الشخصي</h2>
+<textarea id="assistantInput" placeholder="اكتب سؤالك هنا"></textarea>
+<button onclick="askAssistant()">اسأل</button>
+<div id="assistantOutput" style="margin-top:15px;"></div>
+<div class="footer">© 2026 وزارة الصحة. جميع الحقوق محفوظة.</div>
+</div>
+
+<!-- صفحة الأخبار -->
+<div id="newsPage" class="container hidden">
+<h2>أحدث الأخبار الطبية</h2>
+<div id="newsFeed">تحميل الأخبار...</div>
+<div class="footer">© 2026 وزارة الصحة. جميع الحقوق محفوظة.</div>
+</div>
+
+<!-- صفحة الإعدادات -->
+<div id="settingsPage" class="container hidden">
+<h2>إعدادات الموقع</h2>
+<label for="languageSelect">اختر اللغة:</label>
+<select id="languageSelect">
+  <option value="ar">العربية</option>
+  <option value="en">English</option>
+  <option value="fr">Français</option>
+  <option value="es">Español</option>
+  <option value="de">Deutsch</option>
+  <option value="jp">日本語</option>
+  <option value="cn">中文</option>
+  <option value="it">Italiano</option>
+  <option value="pt">Português</option>
+  <!-- لغات برمجية -->
+  <option value="python">Python</option>
+  <option value="c">C</option>
+  <option value="cpp">C++</option>
+  <option value="java">Java</option>
+  <option value="js">JavaScript</option>
+</select>
+<div class="footer">© 2026 وزارة الصحة. جميع الحقوق محفوظة.</div>
+</div>
+
+<!-- نافذة تكبير الصورة -->
+<div id="popup" class="popup">
+<span onclick="closeImage()">✖</span>
+<img id="popupImg">
+</div>
+
+<script>
+// ==== JavaScript شامل ====
+const ratingPage = document.getElementById("ratingPage");
+const loginPage = document.getElementById("loginPage");
+const mainPage = document.getElementById("mainPage");
+const assistantPage = document.getElementById("assistantPage");
+const newsPage = document.getElementById("newsPage");
+const settingsPage = document.getElementById("settingsPage");
+const popup = document.getElementById("popup");
+const popupImg = document.getElementById("popupImg");
+const welcome = document.getElementById("welcome");
+const userName = document.getElementById("userName");
+const diseaseName = document.getElementById("diseaseName");
+const symptoms = document.getElementById("symptoms");
+const cause = document.getElementById("cause");
+const treatment = document.getElementById("treatment");
+
+// الأمراض (يمكن إضافة بلا حدود)
+let diseases = [
+  {name:"انفلونزا", symptoms:"حرارة - صداع - كحة", cause:"فيروس الانفلونزا", treatment:"راحة وسوائل", images:["https://cdn.pixabay.com/photo/2017/02/01/22/02/flu-2033254_1280.jpg"]},
+  {name:"نزلة برد", symptoms:"رشح - عطس", cause:"فيروسات البرد", treatment:"مشروبات دافئة", images:["https://cdn.pixabay.com/photo/2016/03/27/22/22/illness-1284486_1280.jpg"]},
+  {name:"صداع نصفي", symptoms:"ألم في جانب الرأس", cause:"تغيرات الأوعية الدموية في الدماغ", treatment:"مسكنات", images:["https://cdn.pixabay.com/photo/2017/06/09/07/48/headache-2386448_1280.jpg"]}
+];
+
+// الصفحات
+function hideAll(){ratingPage.classList.add("hidden"); loginPage.classList.add("hidden"); mainPage.classList.add("hidden"); assistantPage.classList.add("hidden"); newsPage.classList.add("hidden"); settingsPage.classList.add("hidden");}
+
+// التقييم
+const stars = document.querySelectorAll(".star");
+stars.forEach(s=>s.addEventListener("click",()=>{
+  stars.forEach(st=>st.classList.remove("selected"));
+  s.classList.add("selected");
+}));
+function submitRating(){alert("شكرًا لتقييمك!"); hideAll(); loginPage.classList.remove("hidden");}
+
+// تسجيل الدخول
+function login(){
+  let name=userName.value.trim();
+  if(name===""){alert("اكتب اسمك"); return;}
+  hideAll(); mainPage.classList.remove("hidden"); welcome.innerHTML="أهلا بك يا "+name;
+}
+
+// أمراض
+diseaseName.oninput=function(){
+  let val=this.value.toLowerCase();
+  let found=diseases.find(d=>val.includes(d.name.toLowerCase()));
+  let gallery = document.getElementById("gallery"); gallery.innerHTML="";
+  if(found){
+    symptoms.value = found.symptoms;
+    cause.value = found.cause;
+    treatment.value = found.treatment;
+    if(found.images.length>0){
+      document.getElementById("diseaseImage").innerHTML="<img src='"+found.images[0]+"' onclick='openImage(\""+found.images[0]+"\")'>";
+      found.images.forEach(src=>{
+        let img=document.createElement("img"); img.src=src; img.onclick=function(){openImage(src);};
+        gallery.appendChild(img);
+      });
+    } else { document.getElementById("diseaseImage").innerHTML=""; }
+  } else { symptoms.value=""; cause.value=""; treatment.value=""; document.getElementById("diseaseImage").innerHTML=""; }
+}
+
+// المساعد الشخصي
+function openAssistant(){hideAll(); assistantPage.classList.remove("hidden");}
+function askAssistant(){
+  let q=document.getElementById("assistantInput").value.trim();
+  if(q===""){alert("اكتب سؤال"); return;}
+  document.getElementById("assistantOutput").innerHTML="الرد الذكي على: "+q;
+}
+
+// الأخبار
+function openNews(){hideAll(); newsPage.classList.remove("hidden");
+document.getElementById("newsFeed").innerHTML="<ul><li>تحديث 1: آخر أبحاث كورونا</li><li>تحديث 2: لقاحات جديدة</li><li>تحديث 3: نصائح للوقاية من الانفلونزا</li></ul>";}
+
+// الإعدادات
+function openSettings(){hideAll(); settingsPage.classList.remove("hidden");}
+
+// الصور
+function openImage(src){popup.style.display="flex"; popupImg.src=src;}
+function closeImage(){popup.style.display="none";}
+
+// العودة للصفحة الرئيسية
+function goHome(){hideAll(); mainPage.classList.remove("hidden");}
+
+// تغيير اللغة (اختياري للترجمة لاحقًا)
+document.getElementById("languageSelect").addEventListener("change", function(){
+  let lang = this.value;
+  alert("تم اختيار اللغة: "+lang);
+});
+</script>
+
+</body>
+</html>
